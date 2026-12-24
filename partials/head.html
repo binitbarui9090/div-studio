@@ -1,0 +1,118 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f6ae64" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="/node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  /* Inline, because the browser decides on the page transition before the stylesheets arrive. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+</style>
+<link rel="expect" href="#main" blocking="render" />
+<script>
+  /* A new page opens as nested boxes from the thing that was clicked; going back
+     closes the page into its link again. The drawing is in motion.css. Inline,
+     because it has to be listening before the first frame. */
+  (() => {
+    const root = document.documentElement;
+    const KEY = 'div:turn';
+    let clicked = null;
+    let turning = null;
+
+    const pathOf = (url) => new URL(url, location.href).pathname;
+    const inView = (element) => {
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+    };
+    const linkTo = (url) =>
+      [...document.querySelectorAll('main a[href], .bar a[href], .footer a[href]')].find(
+        (link) => pathOf(link.href) === pathOf(url) && inView(link),
+      );
+    const edgesOf = (element) => {
+      if (!element) return null;
+      const { top, right, bottom, left } = element.getBoundingClientRect();
+      return [top, innerWidth - right, innerHeight - bottom, left].map((edge) => Math.max(edge, 0));
+    };
+    const isBack = (activation) =>
+      activation?.navigationType === 'traverse' && activation.entry.index < activation.from?.index;
+    const namePicture = (image, name) => {
+      if (image) image.style.viewTransitionName = name;
+    };
+    const reset = () => {
+      delete root.dataset.turn;
+      root.style.viewTransitionName = '';
+      document.querySelectorAll('.mat img').forEach((image) => namePicture(image, ''));
+    };
+
+    addEventListener('click', (event) => {
+      if (turning && event.target === root) {
+        // Links can't be hit while a page is opening: finish at once and pass the click on.
+        turning.skipTransition();
+        turning.finished.then(() =>
+          document.elementFromPoint(event.clientX, event.clientY)?.dispatchEvent(new MouseEvent('click', event)));
+        return;
+      }
+      clicked = event.target.closest?.('a[href]');
+    }, true);
+
+    addEventListener('pageswap', ({ viewTransition, activation }) => {
+      const url = activation?.entry?.url;
+      if (!viewTransition || !url) return;
+      reset(); // this page may still be opening
+      const back = isBack(activation);
+      const link = clicked && pathOf(clicked.href) === pathOf(url) ? clicked : linkTo(url);
+      const picture = back
+        ? [...document.querySelectorAll('.shot--full .mat img')].slice(0, 1).find(inView)
+        : link?.querySelector('.mat img');
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({
+          edges: edgesOf(link),
+          picture: picture && pathOf(picture.src),
+        }));
+      } catch {
+        return; // no storage: the browser's own fade
+      }
+      root.dataset.turn = 'leaving';
+      root.style.viewTransitionName = 'old-page';
+      namePicture(picture, 'picture');
+    });
+
+    addEventListener('pagereveal', ({ viewTransition }) => {
+      reset(); // a page kept in memory still wears the names it left with
+      clicked = null;
+      let turn = null;
+      try {
+        turn = JSON.parse(sessionStorage.getItem(KEY));
+        sessionStorage.removeItem(KEY);
+      } catch {
+        // As above.
+      }
+      if (!viewTransition || !turn) return;
+
+      const { activation } = window.navigation ?? {};
+      const back = isBack(activation);
+      const link = back ? linkTo(activation.from.url) : null;
+      const edges = (back ? edgesOf(link) : turn.edges) ?? [innerHeight / 2, innerWidth / 2, innerHeight / 2, innerWidth / 2];
+      root.style.setProperty('--turn-box', `inset(${edges.map((edge) => `${edge}px`).join(' ')})`);
+      root.dataset.turn = back ? 'back' : 'open';
+      root.style.viewTransitionName = 'new-page';
+      if (turn.picture) {
+        const pictures = [...(back ? link ?? root : root).querySelectorAll('.mat img')];
+        namePicture(pictures.find((image) => pathOf(image.src) === turn.picture), 'picture');
+      }
+      viewTransition.ready.catch(() => {}); // skipped by the browser: the page is simply there
+      turning = viewTransition;
+      viewTransition.finished.finally(() => {
+        turning = null;
+        if (root.dataset.turn !== 'leaving') reset();
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="/src/styles/base.css" />
+<link rel="stylesheet" href="/src/styles/home.css" />
+<link rel="stylesheet" href="/src/styles/pages.css" />
+<link rel="stylesheet" href="/src/styles/motion.css" />
+<script type="module" src="/src/site.js"></script>

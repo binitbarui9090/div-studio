@@ -1,0 +1,591 @@
+/* The page is paced like its boxes, from the outside in: colour, dark, light,
+   dark, colour. */
+.formats h2,
+.process h2 {
+  font-size: var(--quiet);
+  font-weight: 540;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+/* Hero */
+.hero {
+  --unit: clamp(15px, 3.4vw, 52px);
+  position: relative;
+  height: calc((100svh - var(--bar)) * 1.75);
+  background: var(--margin);
+}
+
+.hero-stage {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100svh - var(--bar));
+  min-height: 460px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-box {
+  position: absolute;
+  inset: 0;
+}
+
+/* Resting insets; hero.js moves them from here. The opening animation outranks
+   the inline values it sets, so the two hand over without a jump. */
+.hero-box--border {
+  background: var(--border);
+  clip-path: inset(var(--unit));
+}
+
+.hero-box--padding {
+  background: var(--padding);
+  clip-path: inset(calc(var(--unit) * 1.8));
+}
+
+.hero-box--content {
+  background: var(--content);
+  clip-path: inset(calc(var(--unit) * 3.25));
+}
+
+/* The page opens as one plain colour and the frame closes in from the edges, so
+   nothing ever crosses the logo or the headline. */
+@keyframes close-in {
+  from {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero-box {
+  animation: close-in 0.8s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+}
+
+.hero-readout {
+  animation: appear 0.4s 0.6s backwards;
+}
+
+.hero-readout {
+  position: absolute;
+  inset: 0;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  line-height: 1;
+}
+
+.hero-readout[hidden] {
+  display: none;
+}
+
+.hero-readout span {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.hero-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+/* The flat wordmark holds the exact place and size of the chrome one until that
+   has faded in over it. hero.js sets both. */
+.hero-flat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+}
+
+.is-live .hero-flat {
+  opacity: 1;
+}
+
+.has-logo .hero-logo {
+  opacity: 1;
+}
+
+.has-logo .hero-flat {
+  opacity: 0;
+  transition: opacity 0.3s 0.4s;
+}
+
+@media (scripting: none) {
+  .hero-flat {
+    top: 32%;
+    width: min(40%, 480px);
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.hero-copy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px clamp(24px, 6vw, 110px);
+  cursor: auto;
+}
+
+.hero:not(.is-live) .hero-copy {
+  --pad: calc(var(--unit) * 3.25 + clamp(14px, 2vw, 36px));
+  right: 0;
+  padding: 0 var(--pad) var(--pad);
+}
+
+.hero-copy h1 {
+  max-width: 8.4em;
+  font-size: clamp(2.5rem, 5.7vw, 6.2rem);
+}
+
+.hero-side {
+  flex: none;
+  width: min(33ch, 34%);
+}
+
+.hero-side p {
+  margin-bottom: 22px;
+}
+
+/* Introduction */
+.intro {
+  background: var(--content);
+}
+
+.intro p {
+  max-width: 25em;
+  font-family: var(--display);
+  font-size: clamp(1.55rem, 3.35vw, 3.3rem);
+  font-weight: 480;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+}
+
+/* Formats: the dark room. The names are loud, the box answers them. */
+.formats {
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(270px, 1fr) 2.1fr;
+  gap: clamp(28px, 5vw, 88px);
+  align-items: stretch;
+}
+
+.formats :focus-visible {
+  outline-color: var(--paper);
+}
+
+.formats-side > p {
+  margin: 8px 0 clamp(28px, 3.4vw, 48px);
+  max-width: 36ch;
+  font-size: var(--small);
+}
+
+.formats-list {
+  border-top: 1px solid var(--rule);
+}
+
+.formats-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.formats-list button {
+  display: block;
+  width: 100%;
+  padding: 0.14em 0 0.2em;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 4.4vw, 4.4rem);
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: padding 0.4s var(--settle), font-stretch 0.4s var(--settle), background-color 0.2s;
+}
+
+.formats-list button:hover {
+  background: var(--border);
+  color: var(--ink);
+  padding-left: 14px;
+}
+
+/* The chosen name widens, the way the box does. */
+.formats-list button[aria-pressed='true'] {
+  background: var(--content);
+  color: var(--ink);
+  padding-left: 14px;
+  font-stretch: 125%;
+}
+
+.formats-list li p {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 10px 14px 14px;
+  font-size: var(--small);
+}
+
+.formats-list button[aria-pressed='false'] + p {
+  display: none;
+}
+
+.formats-stage {
+  position: relative;
+  min-height: clamp(420px, 74vh, 760px);
+  padding: 26px 26px 46px;
+  display: grid;
+  place-items: center;
+}
+
+.fbox {
+  position: relative;
+  color: var(--ink);
+  width: 80%;
+  aspect-ratio: auto;
+}
+
+.fbox-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  background: var(--paper);
+}
+
+.fbox-clip > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.fbox-nav {
+  grid-area: nav;
+  display: flex;
+  gap: 8px;
+}
+
+.fbox-nav span {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.fbox-nav span:first-child {
+  margin-right: auto;
+}
+
+.fbox-title {
+  grid-area: title;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.fbox-title span {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.fbox-image {
+  grid-area: image;
+  display: grid;
+  padding: 9%;
+  background: var(--margin);
+}
+
+.fbox-image i {
+  background: var(--border);
+}
+
+/* The pictures fill their boxes without ever sizing them. */
+:is(.fbox-image, .fbox-cards) i {
+  position: relative;
+  overflow: hidden;
+}
+
+.fbox-clip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fbox-cards {
+  grid-area: cards;
+  display: flex;
+  gap: 10px;
+}
+
+.fbox-cards i {
+  flex: 1;
+  background: var(--content);
+}
+
+.fbox-cards i:nth-child(2) {
+  background: var(--padding);
+}
+
+.fbox-cards i:nth-child(3) {
+  background: var(--margin);
+}
+
+.fbox-mark {
+  grid-area: mark;
+  display: none;
+  place-items: center;
+  background: var(--padding);
+}
+
+.fbox-mark .wordmark {
+  width: 68%;
+}
+
+[data-layout='wide'] .fbox-clip {
+  grid-template: 'nav nav' 14px 'title image' 1fr 'cards cards' 26% / 1.5fr 1fr;
+}
+
+[data-layout='square'] .fbox-clip {
+  grid-template: 'mark' 1fr / 1fr;
+}
+
+[data-layout='square'] .fbox-clip > :not(.fbox-mark) {
+  display: none;
+}
+
+[data-layout='square'] .fbox-mark {
+  display: grid;
+}
+
+[data-layout='portrait'] .fbox-clip {
+  grid-template: 'title' 40% 'image' 1fr / 1fr;
+  background: var(--border);
+}
+
+[data-layout='portrait'] :is(.fbox-nav, .fbox-cards) {
+  display: none;
+}
+
+[data-layout='portrait'] .fbox-image i {
+  background: var(--content);
+}
+
+[data-layout='phone'] .fbox-clip {
+  grid-template: 'nav' 12px 'image' 1.5fr 'title' 19% 'cards' 1.5fr / 1fr;
+}
+
+[data-layout='phone'] .fbox-cards {
+  flex-direction: column;
+}
+
+.fbox-size {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  padding: 3px 8px;
+  background: var(--content);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fbox-handle {
+  position: absolute;
+  right: -22px;
+  bottom: -22px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.fbox-handle::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  background: var(--paper);
+  border: 3px solid var(--content);
+  transition: inset 0.25s var(--settle);
+}
+
+.fbox-handle:hover::before {
+  inset: 9px;
+}
+
+.fbox-handle:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -4px;
+}
+
+/* Selected work */
+.work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-bottom: clamp(24px, 3vw, 44px);
+}
+
+.work-head h2 {
+  margin-left: -0.015em;
+  font-size: clamp(3.4rem, 10vw, 10.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+/* Process: four steps, each inside the one before it */
+.process h2 {
+  margin-bottom: clamp(18px, 2vw, 30px);
+}
+
+.nest {
+  padding: clamp(14px, 2.6vw, 40px);
+}
+
+.nest--margin {
+  background: var(--margin);
+}
+
+.nest--border {
+  background: var(--border);
+}
+
+.nest--padding {
+  background: var(--padding);
+}
+
+.nest--content {
+  background: var(--content);
+}
+
+.nest-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 34ch);
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: clamp(20px, 3.2vw, 48px);
+}
+
+.nest--content .nest-text {
+  margin-bottom: clamp(24px, 7vw, 110px);
+}
+
+.nest-text h3 {
+  margin-left: -0.02em;
+  font-size: var(--loud);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.nest-text p {
+  font-size: var(--small);
+}
+
+/* Quote */
+.quote {
+  min-height: min(84svh, 860px);
+  display: grid;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.quote figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.quote blockquote {
+  max-width: 17em;
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 5.4vw, 5.6rem);
+  font-weight: 480;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.quote figcaption {
+  margin-top: clamp(28px, 4vw, 60px);
+  font-size: var(--small);
+}
+
+.quote figcaption strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--border);
+}
+
+@media (max-width: 900px) {
+  .formats {
+    grid-template-columns: 1fr;
+  }
+
+  .formats-stage {
+    min-height: 0;
+    height: min(108vw, 560px);
+    margin-inline: calc(var(--gutter) * -1);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-copy h1 {
+    font-size: clamp(2.1rem, 10vw, 4.4rem);
+    line-height: 1;
+  }
+
+  .hero {
+    height: calc((100svh - var(--bar)) * 1.5);
+  }
+
+  .hero-copy {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .hero-side {
+    width: 100%;
+  }
+
+  .nest-text {
+    grid-template-columns: 1fr;
+  }
+
+  .quote {
+    min-height: 0;
+  }
+}

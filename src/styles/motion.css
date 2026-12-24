@@ -1,0 +1,322 @@
+/* Depth while scrolling. Every effect is tied to the scroll position by the
+   browser itself, so nothing runs in the background and nothing lags behind.
+   Browsers without scroll timelines, and people who ask for less motion, get the
+   same page standing still. Only position and size move, never visibility.
+   The 1ms is a stand-in: scroll sets the pace, but the build and Firefox need a
+   duration that is not zero. */
+
+@keyframes drift {
+  from {
+    translate: 0 var(--drift);
+  }
+
+  to {
+    translate: 0 calc(var(--drift) * -1);
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: var(--from, 0.86);
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 var(--rise);
+  }
+}
+
+@keyframes sink {
+  to {
+    translate: 0 var(--sink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Pictures grow into their mat, then float a little inside it. The drift is
+       always smaller than the mat's padding, so they are still never cropped. */
+    .mat {
+      --drift: 8px;
+      view-timeline: --mat;
+    }
+
+    .shot .mat {
+      --drift: clamp(8px, 2vw, 32px);
+    }
+
+    .next .mat {
+      --drift: clamp(8px, 1.2vw, 18px);
+    }
+
+    .mat img {
+      animation: drift 1ms linear both, settle 1ms cubic-bezier(0.2, 0.6, 0.4, 1) both;
+      animation-timeline: --mat;
+      animation-range: cover, entry 0% cover 45%;
+    }
+
+    /* Page titles leave more slowly than their room, so the next room seems to
+       slide over them. */
+    .page-head,
+    .quote {
+      overflow: clip;
+      view-timeline: --room;
+    }
+
+    .page-head > :is(h1, p) {
+      --sink: clamp(40px, 8vw, 120px);
+      animation: sink 1ms linear both;
+      animation-timeline: --room;
+      animation-range: exit;
+    }
+
+    .quote figure {
+      --sink: clamp(60px, 9vw, 140px); /* less than the room's padding: the link stays clear */
+      animation: sink 1ms linear both;
+      animation-timeline: --room;
+      animation-range: exit;
+    }
+
+    .intro,
+    .work-head {
+      view-timeline: --room;
+    }
+
+    .intro p,
+    .work-head h2 {
+      --rise: clamp(24px, 5vw, 76px);
+      animation: rise 1ms cubic-bezier(0.2, 0.6, 0.4, 1) both;
+      animation-timeline: --room;
+      animation-range: entry 0% cover 50%;
+    }
+
+    /* The four steps open up one inside the other. */
+    .process > .nest {
+      view-timeline: --nest;
+    }
+
+    .nest .nest {
+      --rise: clamp(10px, 2vw, 30px);
+      --from: 0.93;
+      transform-origin: 50% 100%;
+      animation: rise 1ms linear both, settle 1ms linear both;
+      animation-timeline: --nest;
+      animation-range: entry 0% cover 52%;
+    }
+
+    /* The closing tag stands up as the page ends. */
+    .footer-close {
+      view-timeline: --close;
+    }
+
+    .footer-close span {
+      --rise: calc(12% + var(--i, 0) * 13%);
+      animation: rise 1ms linear both;
+      animation-timeline: --close;
+      animation-range: entry;
+    }
+
+    .footer-close span:nth-child(2) { --i: 1; }
+    .footer-close span:nth-child(3) { --i: 2; }
+    .footer-close span:nth-child(4) { --i: 3; }
+    .footer-close span:nth-child(5) { --i: 4; }
+    .footer-close span:nth-child(6) { --i: 5; }
+
+    @media (min-width: 901px) {
+      .story,
+      .desk ul {
+        view-timeline: --room;
+      }
+
+      .story h2,
+      .desk li:nth-child(3n + 2) {
+        animation: drift 1ms linear both;
+        animation-timeline: --room;
+        animation-range: cover;
+      }
+
+      .story h2 {
+        --drift: clamp(30px, 4vw, 60px);
+      }
+
+      .desk li:nth-child(3n + 2) {
+        --drift: 26px;
+      }
+    }
+  }
+}
+
+/* WebGL: the liquid box model behind page titles, and the magnifier. */
+.page-head[data-liquid] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Room for the liquid under the text where the two cannot sit side by side. */
+@media (max-width: 900px) {
+  .page-head[data-liquid] {
+    padding-bottom: calc(clamp(44px, 6vw, 92px) + 20vw);
+  }
+}
+
+.liquid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: surface 0.9s backwards;
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+  }
+}
+
+.lens {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.lens.is-open {
+  visibility: visible;
+}
+
+/* Page turns. The script in head.html gives the two pages their names and says
+   where the box starts. The new page is the content of that box; the two layers
+   around it open just ahead of it, in the order of the box model. Browsers without
+   page transitions simply change page. */
+:root {
+  --turn: 0.62s;
+  --turn-step: 0.055s;
+  --turn-ease: cubic-bezier(0.62, 0, 0.12, 1);
+  --turn-far: var(--border);
+  --turn-near: var(--padding);
+}
+
+/* Each page keeps the layers that lie outside its own colour. */
+:root:has(.page-head--border) {
+  --turn-far: var(--content);
+  --turn-near: var(--margin);
+}
+
+:root:has(.page-head--padding) {
+  --turn-far: var(--margin);
+  --turn-near: var(--border);
+}
+
+:root:has(.project-head) {
+  --turn-far: var(--padding);
+  --turn-near: var(--content);
+}
+
+@keyframes box-open {
+  from {
+    clip-path: var(--turn-box);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes box-close {
+  from {
+    clip-path: inset(0);
+  }
+
+  to {
+    clip-path: var(--turn-box);
+  }
+}
+
+@keyframes box-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none; /* the new page can be used while it opens */
+}
+
+::view-transition-old(old-page),
+::view-transition-new(new-page) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Forward: three nested boxes open from the link, the page innermost. */
+:root[data-turn='open']::view-transition-group(new-page) {
+  z-index: 1;
+  background: var(--turn-far);
+  animation: box-open var(--turn) var(--turn-ease) both;
+}
+
+:root[data-turn='open']::view-transition-image-pair(new-page) {
+  background: var(--turn-near);
+  animation: box-open var(--turn) var(--turn-ease) var(--turn-step) both;
+}
+
+:root[data-turn='open']::view-transition-new(new-page) {
+  animation: box-open var(--turn) var(--turn-ease) calc(var(--turn-step) * 2) both;
+}
+
+/* Back: the same boxes close into the link that opened them. */
+:root[data-turn='back']::view-transition-group(old-page) {
+  z-index: 1;
+  background: var(--turn-far);
+  animation:
+    box-close var(--turn) var(--turn-ease) calc(var(--turn-step) * 2) both,
+    box-gone 0.1s linear calc(var(--turn) + var(--turn-step) * 2 - 0.1s) forwards;
+}
+
+:root[data-turn='back']::view-transition-image-pair(old-page) {
+  background: var(--turn-near);
+  animation: box-close var(--turn) var(--turn-ease) var(--turn-step) both;
+}
+
+:root[data-turn='back']::view-transition-old(old-page) {
+  animation: box-close var(--turn) var(--turn-ease) both;
+}
+
+/* A project's picture rides above the boxes, from its tile to its page. */
+::view-transition-group(picture) {
+  z-index: 2;
+  animation-duration: calc(var(--turn) + var(--turn-step) * 2);
+  animation-timing-function: var(--turn-ease);
+}
+
+::view-transition-old(picture),
+::view-transition-new(picture) {
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+
+/* Both start out identical, so the old one can go at once, without a double edge. */
+::view-transition-new(picture) {
+  animation: none;
+}
+
+::view-transition-old(picture) {
+  animation: box-gone 0.12s linear both;
+}
+
+/* Tiles have names of their own for the filters; here they belong to their page. */
+[data-turn] .tile {
+  view-transition-name: none !important;
+}
+
+/* The magnifier stays behind when its page leaves. */
+[data-turn='leaving'] .lens {
+  visibility: hidden;
+}

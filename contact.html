@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include: head -->
+    <title>Contact, DIV</title>
+    <meta name="description" content="Tell DIV what goes in the box: your name, what you need and the story behind it. Four short questions, and the brief fills itself in." />
+  </head>
+  <body>
+    <!-- include: header -->
+    <main id="main">
+      <section class="page-head page-head--content section" data-liquid="content">
+        <h1>What goes in the&nbsp;box?</h1>
+      </section>
+      <div class="contact section dark">
+        <form data-brief action="mailto:binitbarui9090@gmail.com" method="post" enctype="text/plain">
+          <label class="field">
+            <span>Your name</span>
+            <input name="name" type="text" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="email" required />
+          </label>
+          <fieldset class="field">
+            <legend>What do you need?</legend>
+            <div class="chips">
+              <label><input type="checkbox" name="need" value="Website" /><span>Website</span></label>
+              <label><input type="checkbox" name="need" value="Identity" /><span>Identity</span></label>
+              <label><input type="checkbox" name="need" value="App" /><span>App</span></label>
+              <label><input type="checkbox" name="need" value="Social" /><span>Social</span></label>
+              <label><input type="checkbox" name="need" value="Print" /><span>Print</span></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span>Tell us about it</span>
+            <textarea name="message" rows="4" maxlength="1500" required></textarea>
+          </label>
+          <button class="button" type="submit">Send the brief</button>
+          <p class="form-note">Opens in your email app, ready to send.</p>
+          <p class="form-status" data-brief-status role="status"></p>
+        </form>
+        <div class="brief" aria-hidden="true">
+          <div class="brief-layer brief-layer--margin" data-layer="name">
+            <span>Your name</span>
+            <div class="brief-layer brief-layer--border" data-layer="email">
+              <span>Email</span>
+              <div class="brief-layer brief-layer--padding" data-layer="need">
+                <span>What you need</span>
+                <div class="brief-layer brief-layer--content" data-layer="message">
+                  <span>The story</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- include: footer -->
+  </body>
+</html>

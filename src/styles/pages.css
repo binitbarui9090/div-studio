@@ -1,0 +1,528 @@
+/* Page openings: each page sits on its own layer of the box model. */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 44px) clamp(28px, 6vw, 110px);
+  padding-block: clamp(44px, 6vw, 92px);
+}
+
+.page-head h1,
+.project-head h1 {
+  margin-left: -0.02em;
+  font-size: var(--opening);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.page-head h1 {
+  grid-column: 1 / -1;
+}
+
+.page-head p {
+  grid-column: 1;
+  max-width: 40ch;
+}
+
+.page-head--border {
+  background: var(--border);
+}
+
+.page-head--padding {
+  background: var(--padding);
+}
+
+.page-head--content {
+  background: var(--content);
+}
+
+/* Short enough to stay on one line, so the form starts on the first screen. */
+.page-head--content h1 {
+  font-size: clamp(3rem, 8.6vw, 9.2rem);
+}
+
+/* Work */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding: clamp(18px, 2vw, 28px) var(--gutter);
+}
+
+.filters > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters button,
+.chips span {
+  display: block;
+  padding: 10px 16px;
+  border: 1.5px solid var(--dim);
+  background: none;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 520;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.filters button:hover,
+.chips input:hover + span {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--ink);
+}
+
+.filters button[aria-pressed='true'] {
+  border-color: var(--content);
+  background: var(--content);
+  color: var(--ink);
+}
+
+/* Green, like the layer of the brief it fills. */
+.chips input:checked + span {
+  border-color: var(--padding);
+  background: var(--padding);
+  color: var(--ink);
+}
+
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--ink);
+}
+
+/* A strip of ink keeps apricot artwork from running into the footer. */
+.wall,
+.next {
+  border-bottom: var(--gutter) solid var(--ink);
+}
+
+.wall .tile {
+  flex: var(--grow) 1 max(280px, calc(var(--grow) * 21vw));
+  height: clamp(300px, 52vh, 560px);
+}
+
+.wall .tile[hidden] {
+  display: none;
+}
+
+/* Project */
+.project-head > p {
+  max-width: 26em;
+  margin: clamp(28px, 4vw, 60px) 0;
+  font-family: var(--display);
+  font-size: var(--quiet);
+  font-weight: 480;
+  line-height: 1.3;
+}
+
+.project-head dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--small);
+}
+
+.project-head dt {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--border);
+}
+
+.shot > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+}
+
+.shot figcaption {
+  padding: 12px var(--gutter);
+  font-size: 0.9375rem;
+}
+
+.shots {
+  display: flex;
+  align-items: end;
+  gap: clamp(14px, 2vw, 28px);
+  padding-inline: var(--gutter);
+}
+
+.shots .shot {
+  flex: var(--grow) 1 0;
+  min-width: 0;
+}
+
+.shots figcaption {
+  padding-inline: 0;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px clamp(28px, 6vw, 110px);
+}
+
+.story h2 {
+  max-width: 9ch;
+  margin-left: -0.02em;
+  font-size: var(--loud);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.story div {
+  max-width: 62ch;
+  padding-top: 0.5em;
+  font-size: 1.125rem;
+}
+
+.story p + p {
+  margin-top: 1.1em;
+}
+
+.next {
+  position: relative;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.next .mat {
+  height: clamp(300px, 58vh, 580px);
+  justify-content: flex-end;
+  padding: clamp(16px, 2.4vw, 36px) clamp(18px, 10vw, 160px);
+}
+
+.next-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 18px clamp(24px, 4vw, 56px) 20px var(--gutter);
+  background: var(--paper);
+  font-family: var(--display);
+  transition: padding-right 0.5s var(--settle);
+}
+
+.next-tag strong {
+  display: block;
+  margin-left: -0.02em;
+  font-size: var(--loud);
+  font-weight: 580;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.next:hover .next-tag {
+  background: var(--ink);
+  color: var(--paper);
+  padding-right: clamp(60px, 12vw, 180px);
+}
+
+/* Studio: one photo per tool, set in a box. They are the loud part here. */
+.desk h2,
+.beliefs h2 {
+  font-size: var(--quiet);
+  font-weight: 540;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.desk ul {
+  margin-top: clamp(18px, 2vw, 30px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 60px) clamp(14px, 2vw, 28px);
+}
+
+.desk li p {
+  font-size: var(--small);
+}
+
+.tool {
+  aspect-ratio: 3 / 4;
+  margin-bottom: 14px;
+  padding: clamp(10px, 2vw, 30px);
+  background: var(--back);
+  transition: padding 0.8s var(--settle);
+}
+
+.tool img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .desk li:hover .tool {
+    padding: clamp(5px, 0.8vw, 12px);
+  }
+}
+
+.desk .credits {
+  margin-top: clamp(28px, 3vw, 44px);
+  font-size: 0.9375rem;
+}
+
+.beliefs h2 {
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+.beliefs > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 34ch);
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 32px;
+  padding-block: clamp(18px, 2.2vw, 32px);
+  border-top: 1px solid var(--rule);
+}
+
+.beliefs h3 {
+  margin-left: -0.02em;
+  font-size: clamp(2.1rem, 5.4vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: var(--border);
+}
+
+.beliefs h3 + p {
+  font-size: var(--small);
+}
+
+.beliefs > :nth-of-type(2) h3 {
+  color: var(--padding);
+}
+
+.beliefs > :nth-of-type(3) h3 {
+  color: var(--content);
+}
+
+/* Contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 110px);
+  align-items: start;
+  padding-block: clamp(48px, 6vw, 92px) var(--section);
+}
+
+.contact form {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > span,
+.field legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--display);
+  font-weight: 580;
+}
+
+.field > input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1.5px solid var(--paper);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.field > input:focus,
+.field textarea:focus {
+  outline: none;
+  box-shadow: var(--rings);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips label {
+  position: relative;
+}
+
+.chips input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chips input:focus-visible + span {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.contact .button {
+  background: var(--border);
+  color: var(--ink);
+}
+
+.form-note {
+  font-size: 0.9375rem;
+}
+
+.form-status {
+  overflow-wrap: anywhere;
+}
+
+.form-status:empty {
+  display: none;
+}
+
+.form-status {
+  padding: 12px 16px;
+  background: var(--border);
+  color: var(--ink);
+}
+
+.brief {
+  position: sticky;
+  top: calc(var(--bar) + 28px);
+}
+
+.brief-layer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: clamp(12px, 1.7vw, 26px);
+  border: 1.5px solid var(--dim);
+  background: var(--ink);
+  color: var(--paper);
+  transition: background-color 0.5s, border-color 0.5s, color 0.5s;
+}
+
+.brief > .brief-layer {
+  height: min(72vh, 660px);
+}
+
+.brief-layer > span {
+  flex: none;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: 1.0625rem;
+  font-weight: 520;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brief-layer > .brief-layer {
+  flex: 1;
+}
+
+.brief-layer--content > span {
+  flex: 1;
+  font-size: clamp(1.2rem, 1.9vw, 1.8rem);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.brief-layer.is-filled {
+  border-color: var(--layer);
+  background: var(--layer);
+  color: var(--ink);
+}
+
+.brief-layer--margin {
+  --layer: var(--margin);
+}
+
+.brief-layer--border {
+  --layer: var(--border);
+}
+
+.brief-layer--padding {
+  --layer: var(--padding);
+}
+
+.brief-layer--content {
+  --layer: var(--content);
+}
+
+@media (max-width: 900px) {
+  .page-head,
+  .story,
+  .contact {
+    grid-template-columns: 1fr;
+  }
+
+  .story h2 {
+    max-width: none;
+  }
+
+  .brief {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .wall .tile {
+    flex-basis: 100%;
+    height: 104vw;
+  }
+
+  .next .mat {
+    justify-content: center;
+    padding-bottom: 116px; /* clears the name tag */
+  }
+
+  .project-head dl,
+  .desk ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .beliefs > div {
+    grid-template-columns: 1fr;
+  }
+
+  .shots {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Each picture sets its own height here, so tall ones are not shrunk to fit
+     the wide desktop shape written on the mat. */
+  .shot .mat {
+    aspect-ratio: auto !important;
+  }
+
+  .shot > img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .shot .mat img {
+    width: 100%;
+    height: auto;
+  }
+}
